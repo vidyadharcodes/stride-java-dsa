@@ -4,7 +4,9 @@ const icon=(i,fill=false)=>`<svg width="18" height="18" viewBox="0 0 24 24" stro
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date())
 let state=JSON.parse(localStorage.getItem(key)||'null')||{records:{},ids:[0,1,2,3],past:[],round:1,day:today()},tab=0,filter='All',difficulty='All difficulties',query='',timer
-const item=i=>({...bank[i],...state.records[i]}),all=()=>bank.map(p=>item(p.id)),session=()=>state.ids.map(item),fresh=p=>p.status==='Unsolved',solved=p=>p.status==='Solved',count=a=>a.filter(solved).length
+const orderedIds=topics.flatMap(topic=>bank.filter(p=>p.topic===topic)
+  .sort((a,b)=>levels.indexOf(a.level)-levels.indexOf(b.level)).map(p=>p.id))
+const item=i=>({...bank[i],...state.records[i]}),all=()=>orderedIds.map(item),session=()=>state.ids.map(item),fresh=p=>p.status==='Unsolved',solved=p=>p.status==='Solved',count=a=>a.filter(solved).length
 function msg(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',2500)}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{alert('Storage unavailable. Export a backup before leaving.')}render()}
 function change(i,status,extra={}){
@@ -39,7 +41,7 @@ $('#results').innerHTML=topics.map((t,j)=>{let b=a.filter(p=>p.topic===t);return
 function render(){
 let opened=[...document.querySelectorAll('details.group[open]')].map(el=>el.dataset.topic)
 $('nav').innerHTML=tabs.map((s,i)=>`<button class="${i===tab?'active':''}" onclick="go(${i})">${icon(i)}${s}</button>`).join('')
-$('main').innerHTML=tab?`<div class="line heading"><h1>${tab===1?'A2Z roadmap':'Saved problems'}</h1>${tab===1?'<a class=on target=_blank rel=noopener href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet">Striver’s full sheet '+icon(4)+'</a>':''}</div><p style="margin-top:10px" class=muted>${tab===1?'20 topics · 80 curated Java exercises':all().filter(p=>p.saved).length+' bookmarks'}</p><div class=toolbar><input placeholder="Search problems, topics or notes" aria-label="Search" value="${esc(query)}" oninput="query=this.value;list()"><select aria-label="Difficulty" onchange="difficulty=this.value;list()">${options(['All difficulties',...levels],difficulty)}</select></div>${filters()}<div id=results></div>`:practice()
+$('main').innerHTML=tab?`<div class="line heading"><h1>${tab===1?'A2Z roadmap':'Saved problems'}</h1>${tab===1?'<a class=on target=_blank rel=noopener href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet">Striver’s full sheet '+icon(4)+'</a>':''}</div><p style="margin-top:10px" class=muted>${tab===1?`${topics.length} topics · ${bank.length} curated Java exercises`:all().filter(p=>p.saved).length+' bookmarks'}</p><div class=toolbar><input placeholder="Search problems, topics or notes" aria-label="Search" value="${esc(query)}" oninput="query=this.value;list()"><select aria-label="Difficulty" onchange="difficulty=this.value;list()">${options(['All difficulties',...levels],difficulty)}</select></div>${filters()}<div id=results></div>`:practice()
 if(tab){list();document.querySelectorAll('details.group').forEach(el=>{if(opened.includes(el.dataset.topic))el.open=true})}}
 function edit(i){
 let p=item(i)

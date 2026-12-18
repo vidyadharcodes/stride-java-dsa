@@ -1,5 +1,6 @@
 const topics='Java fundamentals|Sorting|Arrays|Hashing|Binary search|Strings|Recursion|Linked lists|Bit manipulation|Greedy algorithms|Sliding window & two pointers|Stacks & queues|Binary trees|Binary search trees|Heaps|Graphs|Dynamic programming|Tries|Advanced strings|Mathematics'.split('|')
-const bank=`Count Digits|count-the-digits-that-divide-a-number|Loops, Modulo|Keep the original number for divisibility tests. Peel digits from a copy using % 10 and / 10.
+// Keep the first 80 storage IDs stable for existing progress and backups.
+const original=`Count Digits|count-the-digits-that-divide-a-number|Loops, Modulo|Keep the original number for divisibility tests. Peel digits from a copy using % 10 and / 10.
 Reverse a Number|reverse-integer|Loops, Integer arithmetic|Accumulate digits in a long and check Integer.MIN_VALUE and MAX_VALUE before casting.
 Palindrome Number|palindrome-number|Conditionals, Digits|Negative numbers fail. Compare the original with its reversed digits.
 GCD of Two Numbers|find-greatest-common-divisor-of-array|Basic math, Euclidean algorithm|Find the minimum and maximum first. Replace (a,b) with (b,a % b) until b is zero.
@@ -78,5 +79,46 @@ Repeated Substring Pattern|repeated-substring-pattern|Periodicity|Check whether 
 Add Digits|add-digits|Digital root|Look for a repeating pattern modulo nine. Handle zero separately.
 !Count Primes|count-primes|Sieve|Start crossing off multiples at p squared using long arithmetic.
 !Pow(x, n)|powx-n|Binary exponentiation|Promote the exponent to long before negating a negative value.
-*Max Points on a Line|max-points-on-a-line|GCD, Slopes|For each anchor normalize integer direction pairs by GCD and sign.`.split('\n').map((s,i)=>{let [title,slug,concept,hint]=s.split('|');return {id:i,title:title.replace(/^[!*]/,''),level:title.startsWith('*')?'Hard':title.startsWith('!')?'Medium':'Easy',topic:topics[i>>2],link:'https://leetcode.com/problems/'+slug+'/',concept,hint,status:'Unsolved',date:'',notes:'',saved:false}})
+*Max Points on a Line|max-points-on-a-line|GCD, Slopes|For each anchor normalize integer direction pairs by GCD and sign.`.split('\n')
+const additions=`Subtract Product and Sum of Digits|subtract-the-product-and-sum-of-digits-of-an-integer|Digit extraction, Loops|Start the product at 1 and the sum at 0. Use the same last digit for both before dividing by 10.
+Fizz Buzz|fizz-buzz|Conditionals, ArrayList|Test divisibility by both 3 and 5 before the individual cases. Use Integer.toString for ordinary numbers.
+Height Checker|height-checker|Sorting, Array copies|Sort a clone of the heights and compare it with the original array index by index.
+!Sort Colors|sort-colors|Three-way partition|Keep boundaries for zeros and twos. After swapping with the right boundary, inspect the incoming color.
+Running Sum of 1D Array|running-sum-of-1d-array|Prefix sums|Each new running sum uses the previous running sum and the current value.
+!Rotate Array|rotate-array|Array reversal|Reduce k modulo the length. Try reversing the full array and then each of the two blocks.
+Intersection of Two Arrays|intersection-of-two-arrays|HashSet, Membership|Store the first array in a set. Removing a matched value prevents duplicate results.
+!Group Anagrams|group-anagrams|HashMap, Canonical keys|Use a sorted copy of each word as its key and collect original words with computeIfAbsent.
+!Find First and Last Position|find-first-and-last-position-of-element-in-sorted-array|Boundary search|Search twice. When you find a match, continue toward the boundary you still need.
+!Search in Rotated Sorted Array|search-in-rotated-sorted-array|Binary search, Sorted halves|At least one half is sorted. Test whether the target lies within its endpoints.
+Isomorphic Strings|isomorphic-strings|Character mapping|Check the mapping in both directions so two source characters cannot share a destination.
+!Reverse Words in a String|reverse-words-in-a-string|StringBuilder, Whitespace|Scan from the end, skipping spaces, and append one complete word at a time.
+!Combinations|combinations|Backtracking, Pruning|Pass the next candidate index into each recursive call. Stop if too few candidates remain.
+!Combination Sum|combination-sum|Backtracking, Remaining sum|After choosing a candidate you may reuse its index. Never return to an earlier candidate.
+Merge Two Sorted Lists|merge-two-sorted-lists|Dummy head, Pointers|Attach the smaller current node to a tail pointer and advance only that list.
+!Add Two Numbers|add-two-numbers|Carry, Node traversal|Treat a missing node as zero and remember a possible final carry after both lists end.
+Hamming Distance|hamming-distance|XOR, Set bits|XOR leaves a set bit at every position where the two inputs differ.
+!Sum of Two Integers|sum-of-two-integers|XOR, Carry propagation|XOR gives a sum without carries. Shift the common set bits left to form the next carry.
+Can Place Flowers|can-place-flowers|Greedy placement|Check both neighbors before planting. Record each placement so the next check sees it.
+!Gas Station|gas-station|Greedy reset, Prefix balance|When the tank becomes negative, reconsider the start after that station. Track total fuel separately.
+Valid Palindrome II|valid-palindrome-ii|Two pointers, One deletion|At the first mismatch test the two ranges formed by skipping either endpoint.
+!Minimum Size Subarray Sum|minimum-size-subarray-sum|Sliding window, Positive sums|As soon as the sum meets the target, shrink from the left while recording shorter valid lengths.
+Next Greater Element I|next-greater-element-i|Monotonic stack, HashMap|Scan the second array and resolve smaller waiting values whenever a larger number arrives.
+!Evaluate Reverse Polish Notation|evaluate-reverse-polish-notation|ArrayDeque, Operators|The first popped operand is the right operand. Preserve that order for subtraction and division.
+Symmetric Tree|symmetric-tree|Mirror recursion|Compare the left child of one subtree with the right child of the other, including null cases.
+!Binary Tree Right Side View|binary-tree-right-side-view|Breadth-first traversal|Process levels left to right and record only the final node of each level.
+Range Sum of BST|range-sum-of-bst|BST pruning|Skip the left subtree if the current key is at or below the lower limit. Apply the symmetric rule on the right.
+!Delete Node in a BST|delete-node-in-a-bst|Inorder successor|For two children, find the minimum in the right subtree and remove that replacement node after copying its key.
+Kth Largest Element in a Stream|kth-largest-element-in-a-stream|PriorityQueue, Streaming|Maintain a min heap containing at most k values between calls to add.
+!K Closest Points to Origin|k-closest-points-to-origin|Max heap, Distance|Compare squared distances and evict the farthest point whenever the heap exceeds k.
+Find if Path Exists in Graph|find-if-path-exists-in-graph|Adjacency list, BFS|Add both directions for each edge and mark a vertex visited when you enqueue it.
+!Is Graph Bipartite?|is-graph-bipartite|Graph coloring, BFS|Give neighbors opposite colors. Begin a new traversal at every uncolored vertex.
+Min Cost Climbing Stairs|min-cost-climbing-stairs|Rolling DP|To reach a step, compare paying for the previous step with paying for the step two places back.
+!Longest Increasing Subsequence|longest-increasing-subsequence|Subsequence DP|Define dp[i] as the best length ending at i. Extend only earlier subsequences with a smaller final value.
+!Map Sum Pairs|map-sum-pairs|Prefix sums, Trie|When a key is overwritten, propagate the change in its value along the path instead of adding its full value again.
+!Search Suggestions System|search-suggestions-system|Trie, Lexicographic order|Sort the products first and keep up to three suggestions at each prefix node.
+!Repeated String Match|repeated-string-match|Pattern matching, Periodicity|Build enough copies to cover the pattern length. Allow one extra copy for a match crossing a boundary.
+*Longest Happy Prefix|longest-happy-prefix|KMP, Prefix table|The final prefix table entry gives the longest proper prefix that is also a suffix.
+Happy Number|happy-number|Digit squares, Cycle detection|Use a HashSet to spot a repeated sum before reaching 1.
+!Factorial Trailing Zeroes|factorial-trailing-zeroes|Prime factors, Division|Count factors of five, including the extra factors from multiples of 25 and higher powers.`.split('\n')
+const bank=original.concat(additions).map((s,i)=>{let [title,slug,concept,hint]=s.split('|');return {id:i,title:title.replace(/^[!*]/,''),level:title.startsWith('*')?'Hard':title.startsWith('!')?'Medium':'Easy',topic:topics[i < original.length ? Math.floor(i/4) : Math.floor((i-original.length)/2)],link:'https://leetcode.com/problems/'+slug+'/',concept,hint,status:'Unsolved',date:'',notes:'',saved:false}})
 
