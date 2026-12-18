@@ -1,5 +1,7 @@
 # Stride · Java DSA
 
+**[Open the live Stride app](https://vidyadharcodes.github.io/stride-java-dsa/)**
+
 Practice Java with 80 curated problems across 20 topics following [Striver’s A2Z roadmap](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet).
 
 ## Run locally
