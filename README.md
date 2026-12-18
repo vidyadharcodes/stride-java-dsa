@@ -1,21 +1,42 @@
+<div align="center">
+
 # Stride · Java DSA
 
-**[Open Stride](https://vidyadharcodes.github.io/stride-java-dsa/)** · [View Striver’s A2Z roadmap](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet)
+Practice **3–4 Java problems per session** and pick up where you left off on any device.
 
-Stride turns Java DSA practice into short sessions of 3–4 problems. Work through **120 curated exercises across 20 topics**, save your approach, and pick up on another device with Google sign-in.
+**[Open Stride](https://vidyadharcodes.github.io/stride-java-dsa/)** &nbsp; · &nbsp; [Explore the roadmap](#roadmap) &nbsp; · &nbsp; [Run locally](#run-locally)
 
-## Start practising
+[![Stride’s daily practice screen with a four-problem Java fundamentals session](docs/screenshots/practice.jpg)](https://vidyadharcodes.github.io/stride-java-dsa/)
 
-1. Open **Practice** and choose **Start practice** or **Continue practice**.
-2. Select a problem to see its concepts and optional Java hint. Choose **Open problem** to solve it on LeetCode.
-3. Record your approach and mark the problem **Solved** or **Review**. Stride fills in the solved date automatically when you mark it solved.
-4. Check **Overall progress** for your totals and the days you solved problems this week.
+</div>
 
-Use **Roadmap** to filter by difficulty or status and search by title, topic, concept or note. Bookmark a problem to keep it in **Saved**. When you skip a session, unseen problems take priority over skipped ones.
+## How practice works
+
+1. **Choose a session.** Start with the suggested problems or browse the roadmap by topic, difficulty or status. Skipped problems return after unseen ones.
+2. **Work through a problem.** Open it on LeetCode, reveal a Java hint if needed, and record your approach, edge cases and time complexity.
+3. **Track your progress.** Mark a problem **Solved** to record the date, choose **Review** to revisit it, or bookmark it for the **Saved** tab. The dashboard shows weekly activity and overall progress.
+
+<table>
+<tr>
+<th width="59%">Browse the roadmap</th>
+<th width="41%">Review a Java hint</th>
+</tr>
+<tr>
+<td valign="top"><img src="docs/screenshots/roadmap.jpg" width="100%" alt="A2Z roadmap with search, difficulty and status filters, and Java fundamentals problems"></td>
+<td valign="top"><img src="docs/screenshots/hint.jpg" width="100%" alt="Reverse a Number with a Java overflow hint, status selector, solved date and notes field"></td>
+</tr>
+</table>
 
 ## Roadmap
 
-Each topic has six problems. The full collection includes **63 Easy**, **53 Medium** and **4 Hard** exercises.
+Stride follows [Striver’s A2Z topic order](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet) with six curated exercises per topic.
+
+| Problems | Topics | Easy | Medium | Hard |
+| :---: | :---: | :---: | :---: | :---: |
+| **120** | **20** | 63 | 53 | 4 |
+
+<details>
+<summary>View all 20 topics in practice order</summary>
 
 | Topics | In practice order |
 | --- | --- |
@@ -24,13 +45,16 @@ Each topic has six problems. The full collection includes **63 Easy**, **53 Medi
 | 11–15 | Sliding window & two pointers, Stacks & queues, Binary trees, Binary search trees, Heaps |
 | 16–20 | Graphs, Dynamic programming, Tries, Advanced strings, Mathematics |
 
+</details>
+
 ## Sync across devices
 
-Select **Sign in with Google** on each device using the same account. Wait for **Synced with Google account** before closing the tab or switching devices. Your session, statuses, solved dates, bookmarks, notes, custom links, concepts and hints sync together.
+Select **Sign in with Google** on each device using the same account. Your session, statuses, solved dates, bookmarks, notes, custom links, concepts and hints sync together. Wait for **Synced with Google account** before closing the tab.
 
-### Bring your existing progress with you
+**Already practising without an account?** Sign in on the browser where you started. Open **Account & progress** and select **Import local progress**. Stride keeps the browser copy and skips problems already in your account. Signing out returns you to that browser copy.
 
-On the browser where you originally practised, sign in and open **Account & progress**. Choose **Import local progress** if it appears. Stride keeps the browser copy and skips problems that already have an account record. Signing out returns you to the separate browser copy.
+<details>
+<summary>Backups, offline use and conflicting edits</summary>
 
 | Action | What happens |
 | --- | --- |
@@ -40,6 +64,8 @@ On the browser where you originally practised, sign in and open **Account & prog
 | Restore while signed in | **Replaces account progress across all devices.** Export a backup first. |
 
 If two devices edit the same field, the last synced change wins. If you see **Offline**, keep the tab open until the connection returns and saving finishes.
+
+</details>
 
 ## Run locally
 
@@ -62,7 +88,7 @@ Open [dist/index.html](dist/index.html) in a modern browser for local practice. 
 
 When adding exercises, preserve existing problem IDs. Saved progress and backups use those IDs to identify problems.
 
-### Deploy your own copy
+## Deploy your own copy
 
 1. Register a Firebase web app and replace `firebaseConfig` in [dist/app.js](dist/app.js) with your project’s web configuration.
 2. Enable Google in Firebase Authentication and add your hosting domain to **Authorized domains**.
