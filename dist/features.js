@@ -255,3 +255,128 @@ function setupFeatures(){
     else render()
   },30000)
 }
+
+
+// Match the original exercise slug, even if a learner changes the practice URL.
+// Values are [YouTube ID@optional chapter in seconds, optional related topic].
+const striverLessons = {
+  'count-the-digits-that-divide-a-number': ['1xNbjMdbjug', 'Digit extraction and counting'],
+  'reverse-integer': ['1xNbjMdbjug@930'],
+  'palindrome-number': ['1xNbjMdbjug@1230'],
+  'find-greatest-common-divisor-of-array': ['1xNbjMdbjug@2684', 'GCD of two numbers'],
+  'missing-number': ['bYWLJb3vCWY'],
+  'merge-sorted-array': ['n7uwj04E0I4', 'Merging sorted arrays in place'],
+  'second-largest-digit-in-a-string': ['37E9ckMDdTk@810', 'Second-largest distinct value'],
+  'remove-duplicates-from-sorted-array': ['37E9ckMDdTk@1887'],
+  'move-zeroes': ['wvcQg43_V8U@1633'],
+  'best-time-to-buy-and-sell-stock': ['excAOvwF_Wk'],
+  'contains-duplicate': ['KEs5UyBJ39g', 'Hashing and frequency counts'],
+  'two-sum': ['UXDSeD9mN-k'],
+  'majority-element': ['nP_ns3uSh80'],
+  'first-unique-character-in-a-string': ['KEs5UyBJ39g', 'Character frequency counting'],
+  'binary-search': ['MHf6awe89xw'],
+  'search-insert-position': ['6zhGS79oQ4k'],
+  'first-bad-version': ['6zhGS79oQ4k', 'Lower bound by binary search'],
+  'sqrtx': ['Bsv3FPUX_BA'],
+  'reverse-string': ['twuC1F6gLI8', 'Reversing an array'],
+  'valid-palindrome': ['twuC1F6gLI8', 'Palindrome checking'],
+  'valid-anagram': ['KEs5UyBJ39g', 'Character frequency counting'],
+  'fibonacci-number': ['kvRjNm4rVBE'],
+  'power-of-two': ['nttpF8kwgd4'],
+  'subsets': ['LqKaUv1G3_I'],
+  'permutations': ['YK78FU5Ffjw'],
+  'middle-of-the-linked-list': ['7LjQ57RqgEc'],
+  'reverse-linked-list': ['D2vI2DNJGd8'],
+  'linked-list-cycle': ['wiOo4DC5GGA'],
+  'remove-nth-node-from-end-of-list': ['3kMKYQ2wNIU'],
+  'single-number': ['bYWLJb3vCWY@1369'],
+  'number-of-1-bits': ['nttpF8kwgd4'],
+  'counting-bits': ['nttpF8kwgd4', 'Counting set bits'],
+  'single-number-iii': ['UA5JnV1J2sI'],
+  'assign-cookies': ['DIX2p7vb9co'],
+  'lemonade-change': ['n_tmibEhO6Q'],
+  'jump-game': ['tZAa_jJ3SwQ'],
+  'non-overlapping-intervals': ['HDHQ8lAWakY'],
+  'maximum-average-subarray-i': ['9kdHxplyl5I', 'Fixed-size sliding windows'],
+  'longest-substring-without-repeating-characters': ['-zSxTJkcdAo'],
+  'container-with-most-water': ['9kdHxplyl5I', 'Two-pointer technique'],
+  'max-consecutive-ones-iii': ['3E4JBHSLpYk'],
+  'valid-parentheses': ['xwjS0iZhw4I'],
+  'implement-queue-using-stacks': ['tqQ5fTamIN4'],
+  'min-stack': ['NdDIaH91P0g'],
+  'daily-temperatures': ['e7XQLtOQM3I', 'Next greater element'],
+  'binary-tree-inorder-traversal': ['Z_NEgBgbRVI'],
+  'maximum-depth-of-binary-tree': ['eD3tmO66aBA'],
+  'binary-tree-level-order-traversal': ['EoAsWbO7sqg'],
+  'lowest-common-ancestor-of-a-binary-tree': ['_-QHfMDde90'],
+  'search-in-a-binary-search-tree': ['KcNt6v_56cc'],
+  'insert-into-a-binary-search-tree': ['FiFiNvM29ps'],
+  'validate-binary-search-tree': ['f-sj7I5oXEI'],
+  'kth-smallest-element-in-a-bst': ['9TJYWh0adfk'],
+  'flood-fill': ['C-2_uSRli8o'],
+  'number-of-islands': ['muncqlKJrH0', 'Island traversal · use four directions on LeetCode'],
+  'rotting-oranges': ['yf3oUhkvqA0'],
+  'course-schedule': ['WAOfKpxYHR8'],
+  'climbing-stairs': ['mLfjzJsN8us'],
+  'house-robber': ['GrMBfJNk_NY'],
+  'coin-change': ['myPeWb3Y68A'],
+  'longest-common-subsequence': ['NPZn9jBrX8U'],
+  'implement-trie-prefix-tree': ['dBGUmUQhjaM'],
+  'design-add-and-search-words-data-structure': ['dBGUmUQhjaM', 'Trie insertion and search'],
+  'replace-words': ['dBGUmUQhjaM', 'Trie prefix search'],
+  'word-search-ii': ['dBGUmUQhjaM', 'Trie prefix search'],
+  'add-digits': ['1xNbjMdbjug', 'Extracting digits'],
+  'count-primes': ['g5Fuxn_AvSk'],
+  'powx-n': ['l0YC3876qxg'],
+  'subtract-the-product-and-sum-of-digits-of-an-integer': ['1xNbjMdbjug', 'Extracting digits'],
+  'sort-colors': ['tp8JIuCXBaU'],
+  'running-sum-of-1d-array': ['xvNwoz-ufXA', 'Prefix sums'],
+  'rotate-array': ['wvcQg43_V8U@485', 'Rotation by K places · left rotation example'],
+  'intersection-of-two-arrays': ['wvcQg43_V8U', 'Intersection of sorted arrays'],
+  'group-anagrams': ['KEs5UyBJ39g', 'Character frequency counting'],
+  'find-first-and-last-position-of-element-in-sorted-array': ['hjR1IYVx9lY'],
+  'search-in-rotated-sorted-array': ['r3pMQ8-Ad5s'],
+  'isomorphic-strings': ['KEs5UyBJ39g', 'Hashing characters'],
+  'combinations': ['eQCS_v3bw0Q', 'Pick or skip recursion'],
+  'combination-sum': ['OyZFFqQtu98'],
+  'merge-two-sorted-lists': ['jXu-H7XuClE'],
+  'add-two-numbers': ['LBVsXSMOIk4'],
+  'hamming-distance': ['OOdrmcfZXd8'],
+  'sum-of-two-integers': ['qQd-ViW7bfk', 'Bitwise operations'],
+  'valid-palindrome-ii': ['twuC1F6gLI8', 'Palindrome checking'],
+  'minimum-size-subarray-sum': ['9kdHxplyl5I', 'Variable-size sliding windows'],
+  'next-greater-element-i': ['Du881K7Jtk8'],
+  'evaluate-reverse-polish-notation': ['tqQ5fTamIN4', 'Stack operations'],
+  'symmetric-tree': ['nKggNAiEpBE'],
+  'binary-tree-right-side-view': ['KV4mRzTjlAk'],
+  'range-sum-of-bst': ['KcNt6v_56cc', 'Searching a BST'],
+  'delete-node-in-a-bst': ['kouxiP_H5WE'],
+  'find-if-path-exists-in-graph': ['Qzf1a--rhp8', 'Graph traversal with DFS'],
+  'is-graph-bipartite': ['-vu34sct1g8'],
+  'min-cost-climbing-stairs': ['mLfjzJsN8us', 'Staircase DP transitions'],
+  'longest-increasing-subsequence': ['ekcwMsSIzVc'],
+  'map-sum-pairs': ['K5pcpkEMCN0', 'Storing counts along a trie path'],
+  'search-suggestions-system': ['dBGUmUQhjaM', 'Trie prefix search'],
+  'happy-number': ['1xNbjMdbjug', 'Extracting digits'],
+  'factorial-trailing-zeroes': ['LT7XhVdeRyg', 'Prime factorization']
+}
+function lessonFor(p){
+  const slug=bank[p.id].link.split('/problems/')[1].split('/')[0]
+  const search='https://www.youtube.com/@takeUforward/search?query='+encodeURIComponent(slug.replaceAll('-',' '))
+  const lesson=striverLessons[slug]
+  if(!lesson)return {href:search,label:'Search Striver',search}
+  const [key,topic]=lesson
+  const [id,seconds]=key.split('@')
+  return {href:'https://www.youtube.com/watch?v='+id+(seconds?'&t='+seconds+'s':''),label:topic?'Striver concept':'Watch Striver',topic,search}
+}
+function problemLinks(p){
+  const {href,label,topic,search}=lessonFor(p)
+  const youtube='<svg aria-hidden="true" width="21" height="16" viewBox="0 0 24 18"><rect x="0" y="1" width="24" height="16" rx="5" fill="#ed202e"/><path d="M10 5.3 16 9l-6 3.7z" fill="white"/></svg>'
+  const desc=topic||p.title
+  const note=topic?'<small class="lessonNote">Related lesson · '+esc(topic)+' <a href="'+esc(search)+'" target="_blank" rel="noopener noreferrer">Search this problem</a></small>':
+    href===search?'<small class="lessonNote">Searches Striver’s YouTube channel for this problem.</small>':''
+  return `<div class="problemLinks">
+    <a class="primary" target="_blank" rel="noopener noreferrer" href="${esc(p.link)}">Open problem ${icon(4)}</a>
+    <a class="videoLink" target="_blank" rel="noopener noreferrer" href="${esc(href)}" title="${esc(label+' · '+desc)}" aria-label="${esc(label+' on YouTube · '+desc)}">${youtube}${label}</a>
+  </div>${note}`
+}

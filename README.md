@@ -13,7 +13,7 @@ Practice **3–4 Java problems per session** and pick up where you left off on a
 ## How practice works
 
 1. **Choose a session.** Start with the suggested problems or browse the roadmap by topic, difficulty or status. Skipped problems return after unseen ones.
-2. **Work through a problem.** Open it on LeetCode, reveal a Java hint if needed, and record your approach, edge cases and time complexity.
+2. **Work through a problem.** Open it on LeetCode and try the Java hint. **Watch Striver** opens the problem lesson on YouTube. **Striver concept** opens a related technique, and **Search Striver** searches the [take U forward channel](https://www.youtube.com/@takeUforward) when no direct match is available.
 3. **Track your progress.** Mark a problem **Solved** to record the date, choose **Review** to revisit it, or bookmark it for the **Saved** tab. The dashboard shows weekly activity and overall progress.
 
 <table>

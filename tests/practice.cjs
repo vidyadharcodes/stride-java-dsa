@@ -53,3 +53,16 @@ assert.equal(used.size,120)
 const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'))
 for(let icon of manifest.icons){let b=fs.readFileSync(icon.src);assert.equal(b.readUInt32BE(16)+'x'+b.readUInt32BE(20),icon.sizes)}
 console.log('Passed: 120 unique exercises, session ordering, due review, 4 ratings, streaks, calendar boundaries, analytics, theme, timer, Java, restore, sync patch, icons')
+
+const videos=run("bank.map(lessonFor)")
+assert.equal(videos.length,120)
+for(const l of videos){
+  assert(/^https:\/\/www\.youtube\.com\/(watch\?v=[\w-]{11}(&t=\d+s)?|@takeUforward\/search\?query=.+)$/.test(l.href),l.href)
+}
+assert.equal(new Set(videos.map(v=>v.search)).size,120)
+assert.equal(videos[0].href,'https://www.youtube.com/watch?v=1xNbjMdbjug')
+assert.equal(videos[1].href,'https://www.youtube.com/watch?v=1xNbjMdbjug&t=930s')
+assert.equal(videos[13].href,'https://www.youtube.com/watch?v=UXDSeD9mN-k')
+assert.equal(run("lessonFor({...item(13),link:'https://example.org/'}).href"),videos[13].href)
+assert(run("problemLinks(item(1)).includes('Open problem')"))
+console.log('YouTube buttons checked:',videos.filter(l=>l.topic).length,'concepts,',videos.filter(l=>l.href===l.search).length,'search links,',videos.filter(l=>l.label==='Watch Striver').length,'problem lessons')

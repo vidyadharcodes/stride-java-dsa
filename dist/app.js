@@ -199,7 +199,7 @@ function edit(i){
 let p=item(i)
 if(!tab&&state.started!==state.round){state.started=state.round;save()}
 dlg.innerHTML=`<form><div class=line><small>Java · ${p.topic}</small><button type=button aria-label=Close onclick="dlg.close()">${icon(6)}</button></div><h2>${p.title}</h2><div class=sub><span class="level ${p.level}">${p.level}</span>${esc(p.concept)}</div>
-<a style="margin-top:12px" class=primary target=_blank rel=noopener href="${esc(p.link)}">Open problem ${icon(4)}</a>
+${problemLinks(p)}
 <details class=hint><summary>Show hint</summary><p>${esc(p.hint)}</p></details>
 ${editorTools(p)}<div class="actions statusFields" style="justify-content:start"><label>Status<select name=status onchange="updateDate(this.form)">${options(statuses,p.status)}</select></label><label>Solved date<input type=date name=date max="${today()}" value="${p.date}" onchange="if(this.value&&this.form.elements.status.value==='Unsolved')this.form.elements.status.value='Solved'"></label></div>
 <label>Java notes<textarea name=notes rows=3 placeholder="Approach, edge cases, time complexity…">${esc(p.notes)}</textarea></label>
