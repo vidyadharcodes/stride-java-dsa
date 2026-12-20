@@ -1,5 +1,5 @@
-const name='stride-java-dsa-stride2'
-const assets=['./','index.html','dist/index.html','dist/data.js?v=3958837','dist/art.js','dist/style.css?v=stride2','dist/features.js?v=stride2','dist/app.js?v=stride2','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png']
+const name='stride-java-dsa-stride2a'
+const assets=['./','index.html','dist/index.html','dist/data.js?v=3958837','dist/art.js','dist/style.css?v=stride2a','dist/features.js?v=stride2a','dist/app.js?v=stride2a','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png']
 const urls=new Set(assets.map(path=>new URL(path,self.registration.scope).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(name)

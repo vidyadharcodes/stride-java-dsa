@@ -134,11 +134,11 @@ function tick(){
 function toggleClock(){
   if(clock.start===null)clock.start=Date.now()
   else{clock.ms+=Date.now()-clock.start;clock.start=null}
-  $('#toggleClock').textContent=clock.start===null?'Resume':'Pause'
+  $('#clockButton').textContent=clock.start===null?'Resume':'Pause'
   tick()
 }
 function resetClock(){
-  clock.ms=0;clock.start=null;clock.reset=true;$('#toggleClock').textContent='Start timer';tick()
+  clock.ms=0;clock.start=null;clock.reset=true;$('#clockButton').textContent='Start timer';tick()
 }
 function stopClock(){
   const c=clock
@@ -154,7 +154,7 @@ function ratingPreview(form){
   }
 }
 function editorTools(p){
-  return `<div class="line timing"><output id=watch>${duration(p.seconds||0)}</output><div><button type=button id=toggleClock onclick="toggleClock()">${p.seconds?'Resume':'Start timer'}</button><button type=button onclick="resetClock()">Reset</button></div></div>
+  return `<div class="line timing"><output id=watch>${duration(p.seconds||0)}</output><div><button type=button id=clockButton onclick="toggleClock()">${p.seconds?'Resume':'Start timer'}</button><button type=button onclick="resetClock()">Reset</button></div></div>
    <small>Time runs across tabs until paused. Save changes to keep it.</small>
    <label>How did this attempt go?<select name=rating onchange="ratingPreview(this.form)">
    <option value="">Keep current schedule</option><option value=1>Couldn’t solve alone · 1 day</option><option value=3>Used a hint · 3 days</option><option value=7>Solved with difficulty · 7 days</option><option value=14>Solved confidently · 14 days</option>
@@ -217,13 +217,13 @@ function themeLabel(){
   b.innerHTML=dark?'☀':'☾'
   $('meta[name="theme-color"]').content=dark?'#131423':'#f8f9fc'
 }
-let installEvent=null
+let installEvent=null,cacheReady=false
 function installControls(){
   if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return ''
   return `<details class=install><summary>Install Stride</summary>
   ${installEvent?'<button class=primary onclick="installStride()">Install app</button>':''}
   <p>In Chrome or Edge, open the browser menu and choose Install Stride or Add to Home screen. On iPhone or iPad, open Safari, tap Share and choose Add to Home Screen.</p>
-  <p>The practice interface works offline after caching. Sign-in, cloud sync and external problems need internet access. Browser progress is separate from cloud progress.</p></details>`
+  <p id=offlineStatus>${cacheReady?'Practice files cached for offline use.':'Offline files not confirmed yet. Open the live app online to cache them.'}</p><p>The practice interface works offline after caching. Sign-in, cloud sync and external problems need internet access. Browser progress is separate from cloud progress.</p></details>`
 }
 async function installStride(){
   if(!installEvent)return
@@ -235,7 +235,17 @@ function setupFeatures(){
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#install').hidden=false})
   window.addEventListener('appinstalled',()=>{installEvent=null;$('#install').hidden=true})
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register(new URL('sw.js',document.querySelector('link[rel="manifest"]').href)).catch(()=>console.warn('Offline cache unavailable'))
+    const version=new URL(document.querySelector('script[src*="features.js"]').src).searchParams.get('v')
+    const sw=new URL('sw.js',document.querySelector('link[rel="manifest"]').href)
+    navigator.serviceWorker.register(sw).then(()=>navigator.serviceWorker.ready).then(async reg=>{
+      if(reg.active?.scriptURL!==sw.href)return
+      const assets=await caches.keys()
+      const latest=assets.find(name=>name.startsWith('stride-java-dsa-')&&name.endsWith(version))
+      if(!latest)return
+      const files=await (await caches.open(latest)).keys()
+      cacheReady=files.length>=12
+      if(cacheReady&&$('#offlineStatus'))$('#offlineStatus').textContent='Practice files cached for offline use.'
+    }).catch(()=>console.warn('Offline cache unavailable'))
   }
   let day=today()
   setInterval(()=>{

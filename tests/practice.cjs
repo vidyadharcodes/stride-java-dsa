@@ -8,6 +8,8 @@ const ctx=vm.createContext({document,Date:FakeDate,window:{addEventListener(){}}
 const run=s=>vm.runInContext(s,ctx)
 run(source)
 assert.equal(run('bank.length'),120)
+const markup=run('editorTools(item(1))')
+for(const [_,name] of markup.matchAll(/onclick="(\w+)\(/g))assert(!markup.includes('id='+name+' '),'Avoid shadowing '+name+' with a form control')
 assert(run('validProgress(state)'))
 assert(run("practice().includes('Activity')"))
 run("change(0,'Solved',{date:shift(today(),-9),due:shift(today(),-2),notes:'previous',saved:true});change(1,'Solved',{date:shift(today(),-1)});change(2,'Solved');change(3,'Solved');next()")
