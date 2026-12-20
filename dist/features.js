@@ -1,0 +1,247 @@
+// Calendar dates stay in local time, including when daylight saving changes.
+function shift(day,n){
+  const d=new Date(day+'T12:00:00')
+  d.setDate(d.getDate()+n)
+  return iso(d)
+}
+function validDay(day){
+  return typeof day==='string' && /^\d{4}-\d\d-\d\d$/.test(day) && shift(day,0)===day
+}
+function validField(k,v){
+  if(k==='saved')return typeof v==='boolean'
+  if(k==='seconds')return Number.isSafeInteger(v)&&v>=0
+  if(k==='reviews')return Array.isArray(v)&&v.every(validDay)
+  if(k==='interval')return [0,1,3,7,14].includes(v)
+  if(k==='due')return v===''||validDay(v)
+  return ['link','concept','notes','hint','status','date','code'].includes(k)&&typeof v==='string'
+}
+function dueDay(p){
+  if(p.status==='Unsolved')return ''
+  if(p.due)return p.due
+  if(p.status==='Review')return today()
+  return validDay(p.date)?shift(p.date,7):''
+}
+function due(p){return !!dueDay(p)&&dueDay(p)<=today()}
+function dueList(){return all().filter(due).sort((a,b)=>dueDay(a).localeCompare(dueDay(b)))}
+function needsWork(p){return fresh(p)||(state.revisionId===p.id&&due(p))}
+function scheduleChange(p,status,extra){
+  const r={...extra}
+  if(status!==p.status&&!Object.hasOwn(r,'due')){
+    r.interval=status==='Solved'?7:0
+    r.due=status==='Unsolved'?'':status==='Review'?today():shift(today(),7)
+    if(status==='Solved'&&p.date)r.reviews=[...new Set([...(p.reviews||[]),today()])]
+  }
+  return r
+}
+function next(){
+  const seen=new Set([...state.past,...state.ids])
+  const available=all().filter(fresh).sort((a,b)=>Number(seen.has(a.id))-Number(seen.has(b.id)))
+  const waiting=dueList()
+  const review=waiting.find(p=>p.id!==state.revisionId)||waiting[0]
+  if(!available.length){go(3);return}
+  const n=review?3:available.length===6?3:4
+  const ids=available.slice(0,n).map(p=>p.id)
+  if(review)ids.push(review.id)
+  if(ids.every(id=>state.ids.includes(id))&&session().some(needsWork)){
+    msg('Finish the remaining problems first.');return
+  }
+  state.ids=ids
+  state.revisionId=review?.id??-1
+  state.past=[...seen];state.round++;state.day=today()
+  filter='All';save()
+}
+function activity(){
+  const hits=new Map()
+  for(const p of all()){
+    for(const day of new Set([p.date,...(p.reviews||[])])){
+      if(validDay(day)&&day<=today())hits.set(day,(hits.get(day)||0)+1)
+    }
+  }
+  let current=0,longest=0,run=0,last=''
+  for(const day of [...hits.keys()].sort()){
+    run=last&&shift(last,1)===day?run+1:1
+    longest=Math.max(longest,run);last=day
+  }
+  if(last===today()||last===shift(today(),-1))current=run
+  return {hits,current,longest}
+}
+function heatmap(hits){
+  const end=today(),weekDay=(new Date(end+'T12:00:00').getDay()+6)%7
+  const start=shift(end,-(12*7+weekDay))
+  let cells='',months='',prev=-1
+  for(let i=0;i<91;i++){
+    const day=shift(start,i),d=new Date(day+'T12:00:00'),n=hits.get(day)||0
+    if(i%7===0&&prev!==d.getMonth()){
+      months+='<span style="grid-column:'+(i/7+1)+'">'+d.toLocaleString('en',{month:'short'})+'</span>'
+      prev=d.getMonth()
+    }
+    const label=day+' · '+n+' problem'+(n===1?'':'s')
+    cells+=day>end?'<span></span>':'<button class="cell c'+Math.min(4,n)+(day===end?' now':'')+'" aria-label="'+label+'" title="'+label+'" onclick="showDay(this)"></button>'
+  }
+  return `<div class=months>${months}</div><div class=heat>${cells}</div>
+  <div class="line heatKey"><small id=dayInfo aria-live=polite>Last 13 weeks</small><div class=meta>Less ${[0,1,2,3,4].map(i=>'<i class="cell c'+i+'"></i>').join('')} More</div></div>`
+}
+function showDay(el){$('#dayInfo').textContent=el.title}
+function streakPanel(){
+  const {hits,current,longest}=activity()
+  return `<section class="card pad streak"><div class=line><h2>Activity</h2><button class=on onclick="go(3)">View stats</button></div>
+    <div class=metrics><div><b>${current}d</b><small>Current streak</small></div><div><b>${longest}d</b><small>Best streak</small></div></div>
+    ${heatmap(hits)}</section>`
+}
+function duration(seconds){
+  const h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,s=seconds%60
+  return [h,m,s].map(n=>String(n).padStart(2,'0')).join(':')
+}
+function timeOf(a){return a.reduce((n,p)=>n+(p.seconds||0),0)}
+function openTopic(j){
+  go(1)
+  const group=$('[data-topic="'+j+'"]')
+  if(group){group.open=true;group.scrollIntoView({block:'start'})}
+}
+function analytics(){
+  const a=all(),waiting=dueList()
+  const later=a.filter(p=>dueDay(p)>today()).sort((a,b)=>dueDay(a).localeCompare(dueDay(b)))
+  const stats=topics.map((t,j)=>{
+    const group=a.filter(p=>p.topic===t),n=count(group),pct=Math.round(n*100/group.length)
+    return `<tr><td><button onclick="openTopic(${j})">${t}</button></td><td>${n}/${group.length} · ${pct}%<div class=track><div style="width:${pct}%"></div></div></td><td>${group.filter(due).length}</td><td>${duration(timeOf(group))}</td></tr>`
+  }).join('')
+  return `<div class="line heading"><h1>Progress</h1><span class=meta>${duration(timeOf(a))} timed practice</span></div>
+    <div class="grid insights"><section class=card><div class="pad line"><h2>Revision queue</h2><span class=tag>${waiting.length} due</span></div>
+    ${waiting.length?waiting.map(row).join(''):'<p class=empty>No reviews due today.</p>'}
+    ${later.length?'<details><summary>Upcoming reviews ('+later.length+')</summary>'+later.map(row).join('')+'</details>':''}
+    <p class="pad muted">Rate a problem after an attempt to set its next review. Solved problems without a rating default to seven days.</p></section>
+    <div>${streakPanel()}<p class="muted explainer">A solve or a rated review counts toward your streak. Each problem counts once per day.</p></div></div>
+    <section class="card pad topicStats"><div class=line><h2>Topic breakdown</h2><small>${count(a)} of ${a.length} solved</small></div>
+    <div class=tableWrap><table><thead><tr><th>Topic</th><th>Solved</th><th>Due</th><th>Time</th></tr></thead><tbody>${stats}</tbody></table></div></section>`
+}
+function revisionStrip(){
+  const n=dueList().length
+  return n?`<div class="line reminder"><b>${n} review${n===1?'':'s'} due</b><button class=on onclick="go(3)">Open queue</button></div>`:''
+}
+function problemMeta(p){
+  const date=dueDay(p)
+  return (date?'<span class="'+(due(p)?'tag':'')+'">'+(due(p)?'Review due':'Review '+date)+'</span>':'')+
+    (p.seconds?'<span>'+duration(p.seconds)+'</span>':'')+(p.code?'<span class=tag>Java saved</span>':'')
+}
+
+let clock=null
+function clockValue(){
+  return Math.floor((clock.ms+(clock.start===null?0:Date.now()-clock.start))/1000)
+}
+function tick(){
+  if(clock&&$('#watch'))$('#watch').textContent=duration(Math.max(0,clockValue()))
+}
+function toggleClock(){
+  if(clock.start===null)clock.start=Date.now()
+  else{clock.ms+=Date.now()-clock.start;clock.start=null}
+  $('#toggleClock').textContent=clock.start===null?'Resume':'Pause'
+  tick()
+}
+function resetClock(){
+  clock.ms=0;clock.start=null;clock.reset=true;$('#toggleClock').textContent='Start timer';tick()
+}
+function stopClock(){
+  const c=clock
+  if(!c)return
+  clearInterval(c.timer);clock=null
+}
+function ratingPreview(form){
+  const n=+form.elements.rating.value
+  $('#duePreview').textContent=n?'Next review · '+shift(today(),n):'Choose a rating after your attempt.'
+  if(n){
+    form.elements.status.value=n===1?'Review':'Solved'
+    updateDate(form)
+  }
+}
+function editorTools(p){
+  return `<div class="line timing"><output id=watch>${duration(p.seconds||0)}</output><div><button type=button id=toggleClock onclick="toggleClock()">${p.seconds?'Resume':'Start timer'}</button><button type=button onclick="resetClock()">Reset</button></div></div>
+   <small>Time runs across tabs until paused. Save changes to keep it.</small>
+   <label>How did this attempt go?<select name=rating onchange="ratingPreview(this.form)">
+   <option value="">Keep current schedule</option><option value=1>Couldn’t solve alone · 1 day</option><option value=3>Used a hint · 3 days</option><option value=7>Solved with difficulty · 7 days</option><option value=14>Solved confidently · 14 days</option>
+   </select></label><small id=duePreview>${dueDay(p)?'Review date · '+dueDay(p):'Unrated solves return in 7 days.'}</small>`
+}
+function codePanel(p){
+  return `<details class=solution ${p.code?'open':''}><summary>Java solution${p.code?' · saved':''}</summary>
+   <textarea name=code aria-label="Java solution" spellcheck=false autocapitalize=off autocomplete=off rows=10 placeholder="class Solution {&#10;    // Paste or write Java here&#10;}">${esc(p.code||'')}</textarea>
+   <div class=line><small>Saved as text · 6 KiB per problem</small><button type=button onclick="copyJava(this.form)">Copy code</button></div></details>`
+}
+async function copyJava(form){
+  try{await navigator.clipboard.writeText(form.elements.code.value);form.querySelector('.solution button').textContent='Copied'}
+  catch{form.elements.code.select()}
+}
+function bindEditor(form,p,i){
+  stopClock()
+  clock={start:null,ms:(p.seconds||0)*1000,reset:false,timer:setInterval(tick,500)}
+  const turn=epoch
+  form.addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true)
+  form.onsubmit=e=>{
+    e.preventDefault()
+    if(epoch!==turn||!clock)return
+    const data=Object.fromEntries(new FormData(form)),latest=item(i)
+    const rating=Number(data.rating);delete data.rating
+    if(new TextEncoder().encode(data.code).length>6144){alert('Please shorten the Java solution to 6 KiB or less.');return}
+    if(!rating&&data.status===p.status&&data.date===p.date){
+      data.status=latest.status;data.date=latest.date
+    }
+    for(const k of ['link','concept','hint','notes','code']){
+      if(data[k]===(p[k]||''))delete data[k]
+    }
+    if(data.status==='Unsolved'){data.date='';data.due='';data.interval=0}
+    else{
+      if(data.status==='Solved'&&!data.date)data.date=today()
+      if(rating){
+        data.due=shift(today(),rating);data.interval=rating
+        data.reviews=[...new Set([...(latest.reviews||[]),today()])]
+      }else if(data.status==='Solved'&&(latest.status!=='Solved'||data.date!==latest.date)){
+        data.due=shift(latest.status==='Review'?today():data.date,7);data.interval=7
+        if(latest.date&&latest.status==='Review')data.reviews=[...new Set([...(latest.reviews||[]),today()])]
+      }
+    }
+    const elapsed=Math.max(0,clockValue())
+    if(clock.reset||elapsed!==(p.seconds||0))data.seconds=clock.reset?elapsed:(latest.seconds||0)+Math.max(0,elapsed-(p.seconds||0))
+    if(new TextEncoder().encode(JSON.stringify({...state.records,[i]:{...state.records[i],...data}})).length>950000){
+      alert('Progress is near the account size limit. Export a backup and shorten long notes or code.');return
+    }
+    stopClock();dlg.close();change(i,data.status,data);msg(cloudUser?'Changes applied':'Changes saved')
+  }
+}
+function themeToggle(){
+  const dark=document.documentElement.dataset.theme!=='dark'
+  document.documentElement.dataset.theme=dark?'dark':'light'
+  try{localStorage.setItem('stride-theme',dark?'dark':'light')}catch{}
+  themeLabel()
+}
+function themeLabel(){
+  const b=$('#theme'),dark=document.documentElement.dataset.theme==='dark'
+  b.setAttribute('aria-label',b.title=dark?'Use light mode':'Use dark mode')
+  b.innerHTML=dark?'☀':'☾'
+  $('meta[name="theme-color"]').content=dark?'#131423':'#f8f9fc'
+}
+let installEvent=null
+function installControls(){
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return ''
+  return `<details class=install><summary>Install Stride</summary>
+  ${installEvent?'<button class=primary onclick="installStride()">Install app</button>':''}
+  <p>In Chrome or Edge, open the browser menu and choose Install Stride or Add to Home screen. On iPhone or iPad, open Safari, tap Share and choose Add to Home Screen.</p>
+  <p>The practice interface works offline after caching. Sign-in, cloud sync and external problems need internet access. Browser progress is separate from cloud progress.</p></details>`
+}
+async function installStride(){
+  if(!installEvent)return
+  await installEvent.prompt();installEvent=null
+}
+function setupFeatures(){
+  themeLabel()
+  dlg.addEventListener('close',()=>{if(!dlg.open)stopClock()})
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#install').hidden=false})
+  window.addEventListener('appinstalled',()=>{installEvent=null;$('#install').hidden=true})
+  if('serviceWorker' in navigator&&location.protocol==='https:'){
+    navigator.serviceWorker.register(new URL('sw.js',document.querySelector('link[rel="manifest"]').href)).catch(()=>console.warn('Offline cache unavailable'))
+  }
+  let day=today()
+  setInterval(()=>{
+    if(today()===day||dlg.open)return
+    day=today()
+    if((!cloudUser||cloudReady)&&!session().some(needsWork)&&all().some(fresh))next()
+    else render()
+  },30000)
+}

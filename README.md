@@ -27,6 +27,25 @@ Practice **3–4 Java problems per session** and pick up where you left off on a
 </tr>
 </table>
 
+## Plan your next review
+
+Open a problem, start the timer and practise on LeetCode. Return to the dialog to pause the timer, paste your answer under **Java solution**, and choose **Save changes**. Code is saved as text (up to 6 KiB per problem), not executed. Cancelling discards unsaved time and edits.
+
+| Attempt rating | Next review |
+| --- | --- |
+| Couldn't solve alone | Tomorrow |
+| Used a hint | In 3 days |
+| Solved with difficulty | In 7 days |
+| Solved confidently | In 14 days |
+
+Unrated solves default to seven days. A new session reserves one place for the oldest due review when available. Open **Progress** to see the full queue, including upcoming dates. Rated reviews and dated solves contribute to the 13-week activity heatmap and streaks. The topic table shows completion, reviews due and timed practice.
+
+## Install Stride
+
+Visit the [live app](https://vidyadharcodes.github.io/stride-java-dsa/) online first. Choose **Install** when offered, or use your browser's install menu. On iPhone and iPad use Safari → Share → Add to Home Screen. Installation help is also in the account menu.
+
+The service worker caches the practice interface and problems for offline browser practice. Sign-in, cloud sync and LeetCode require connectivity. Wait for sync before closing a signed-in session. The theme button switches light and dark modes and saves your preference on this device.
+
 ## Roadmap
 
 Stride follows [Striver’s A2Z topic order](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet) with six curated exercises per topic.
@@ -49,7 +68,7 @@ Stride follows [Striver’s A2Z topic order](https://takeuforward.org/prep-hub/s
 
 ## Sync across devices
 
-Select **Sign in with Google** on each device using the same account. Your session, statuses, solved dates, bookmarks, notes, custom links, concepts and hints sync together. Wait for **Synced with Google account** before closing the tab.
+Select **Sign in with Google** on each device using the same account. Your session, Java solutions, saved time, review schedules, statuses, solved dates, bookmarks, notes, custom links, concepts and hints sync together. Wait for **Synced with Google account** before closing the tab.
 
 **Already practising without an account?** Sign in on the browser where you started. Open **Account & progress** and select **Import local progress**. Stride keeps the browser copy and skips problems already in your account. Signing out returns you to that browser copy.
 
@@ -82,6 +101,8 @@ Open [dist/index.html](dist/index.html) in a modern browser for local practice. 
 | --- | --- |
 | [index.html](index.html) | GitHub Pages entry point |
 | [dist/app.js](dist/app.js) | Sessions, dashboard, backups, authentication and sync |
+| [dist/features.js](dist/features.js) | Scheduling, activity, topic analytics, timing, Java solutions and themes |
+| [sw.js](sw.js) and [manifest.webmanifest](manifest.webmanifest) | Offline app shell and installation |
 | [dist/data.js](dist/data.js) | Problem IDs, links, difficulty levels, concepts and Java hints |
 | [dist/style.css](dist/style.css) and [dist/art.js](dist/art.js) | Responsive layout and SVG illustration |
 | [firestore.rules](firestore.rules) | Access rules for each account’s progress document |
